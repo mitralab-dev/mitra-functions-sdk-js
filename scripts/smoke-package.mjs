@@ -90,6 +90,37 @@ async function deliver(fileId: string): Promise<FileReadUrl> {
 void [generate, deliver]
 `,
     )
+    writeFileSync(
+      join(consumerDirectory, `agents.${extension}`),
+      `import { createClient, isAgentTurnEvent, type AgentSubagentHistory, type AgentTaskLastTurn, type AgentTaskTurn, type AgentTaskTurnStateEntry, type AgentTurnCompaction, type AgentTurnEndedEvent, type AgentTurnEvent, type AgentTurnEventCompaction, type AgentTurnEventUsage, type AgentTurnStartedEvent, type CopilotProvider } from "@mitralab.io/functions-sdk"
+const client = createClient({ apiUrl: "https://api.example.com", accessToken: "token", appId: "app" })
+const provider: CopilotProvider = "GOOGLE"
+async function readTurn(taskId: string): Promise<AgentTaskLastTurn | null | undefined> {
+  const turn: AgentTaskTurn | null | undefined = (await client.agentTasks.get(taskId)).turn
+  const states: AgentTaskTurnStateEntry[] | undefined = await client.agentTasks.turnStates?.([taskId])
+  void states
+  return turn?.lastTurn
+}
+async function readSubagent(taskId: string, toolId: string): Promise<AgentSubagentHistory> {
+  const session = client.agentTasks.session({ taskId, reopen: true })
+  const result = await session.sendAndWait("Hi", { clientMessageId: "message-1" })
+  const compactions: AgentTurnCompaction[] | undefined = result.compactions
+  void compactions
+  return session.loadSubagent(toolId, { limit: 50 })
+}
+function onTurn(input: unknown): AgentTurnEventUsage | AgentTurnEventCompaction[] | null {
+  if (!isAgentTurnEvent(input)) return null
+  const event: AgentTurnEvent = input
+  if (event.type === "STARTED") {
+    const started: AgentTurnStartedEvent = event
+    return started.compactions ?? []
+  }
+  const ended: AgentTurnEndedEvent = event
+  return ended.usage
+}
+void [provider, readTurn, readSubagent, onTurn, client.agentCredentials.saveApiKey]
+`,
+    )
   }
   execFileSync(
     process.execPath,
@@ -110,6 +141,8 @@ void [generate, deliver]
       "providers.cts",
       "files.mts",
       "files.cts",
+      "agents.mts",
+      "agents.cts",
     ],
     { cwd: consumerDirectory, stdio: "inherit" },
   )
@@ -132,6 +165,7 @@ void [generate, deliver]
 const client = sdk.createClient({ apiUrl: "https://api.example.com", accessToken: "token", appId: "app", fetch: () => { throw new Error("Unexpected request") } })
 if (typeof client.aiProviders?.get !== "function") throw new Error("aiProviders.get is missing from the installed package")
 if (typeof client.files?.upload !== "function" || typeof sdk.FileTransferError !== "function") throw new Error("files is missing from the installed package")
+if (typeof sdk.isAgentTurnEvent !== "function") throw new Error("isAgentTurnEvent is missing from the installed package")
 `,
       ],
       { cwd: consumerDirectory, stdio: "inherit" },

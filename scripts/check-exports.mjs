@@ -25,6 +25,7 @@ for (const exported of [
   "MitraConfigurationError",
   "AgentTaskTurnError",
   "FileTransferError",
+  "isAgentTurnEvent",
 ]) {
   assert.equal(typeof commonJs[exported], "function", `CommonJS export ${exported} is missing`)
   assert.equal(typeof esm[exported], "function", `ESM export ${exported} is missing`)
