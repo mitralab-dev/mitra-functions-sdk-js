@@ -2,6 +2,43 @@
 
 All notable changes to this project are documented in this file.
 
+## 0.3.10
+
+- Depend on `@mitralab.io/sdk-core@0.3.12`, which also carries the `0.3.11` release
+  (mitralab-dev/mitra-functions-sdk-js#116).
+- Accept `GOOGLE` in `CopilotProvider`, for a Gemini API key or a Google account, through the
+  existing `agentCredentials` and `agentConnections` methods where the Copilot has it on. Types
+  only: this SDK keeps no provider list of its own.
+- From Core `0.3.12`: `session.loadSubagent(toolId, { limit?, before? })` reads the pieces of the
+  subagent that tool call spawned, `agentTasks.listMessages` takes `thread: "root"` and
+  `parentToolId`, `send` and `sendAndWait` take `clientMessageId`, `session({ taskId, reopen: true })`
+  reopens a session in `error`, the `delivery` event reports a message that has not reached the
+  server after `deliveryDelayMs` (20 s by default), and `loadOlder` and the open read by whole turn.
+- From Core `0.3.11`: `AgentTask.turn`, `agentTasks.turnStates(ids)`, the chat's own instructions
+  (`AgentTaskCreateInput.instructions`, `AgentTask.instructions` and
+  `agentTasks.setInstructions(id, instructions | null)`), `folderKey` on creation and on the task,
+  and the `contextCompacted` session event.
+- Re-export `AgentSubagentHistory`, `AgentTaskTurn`, `AgentTaskLastTurn`, `AgentTaskTurnStateEntry`
+  and `AgentTurnCompaction`.
+- Re-export the agent turn hook input from Core `0.3.11`: `AgentTurnEvent` (`AgentTurnStartedEvent`
+  or `AgentTurnEndedEvent`), `AgentTurnEventUsage`, `AgentTurnEventCompaction` and the guard
+  `isAgentTurnEvent`, for the Server Function an app registers as its agent turn hook. Types and a
+  guard only, no request.
+- Pin the SDK-PARITY-001 corpus to Core `0.3.12`, SHA-256
+  `0b24ba6d7bdbcce4eb33d45c08be0e60509d7f8ac0a28e2599ae1fb1c5d997b6`, from immutable Core commit
+  `e2286fcb92c81bcafaf8dcd75e9ec22ff1c84974`. Run the HTTP adapter cases against this corpus.
+
+### Behavior changes
+
+- `history` holds only the chat's own thread. A subagent's pieces (text, reasoning, tools,
+  approvals and questions) no longer enter it, neither from the Copilot nor live; they still reach
+  `subagentDelta`, `subagentTool`, `delta`, `tool` and `raw`, and a card reads them with
+  `session.loadSubagent`. The tool call that spawned the subagent stays in `history`.
+- `turnEnd` and the result of `sendAndWait` always carry `compactions`, empty when the box sent
+  none, and a turn that ends with an error carries them in `AgentTaskTurnError.compactions` and in
+  the `error` event that ended it. A deep comparison of the whole result against a literal needs
+  the new field.
+
 ## 0.3.9
 
 - Add `files`, the module for the files an app stores, from `@mitralab.io/sdk-core@0.3.10`,

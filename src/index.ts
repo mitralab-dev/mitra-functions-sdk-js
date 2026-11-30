@@ -3,7 +3,7 @@ export type { AccessTokenProvider } from "./api-key"
 export type { MitraClient } from "./client"
 export type { AppScopedAppsModule, CurrentAppModule } from "./app-scoped-apps"
 export { MitraApiError, MitraConfigurationError } from "./errors"
-export { AgentTaskTurnError, FileTransferError } from "@mitralab.io/sdk-core"
+export { AgentTaskTurnError, FileTransferError, isAgentTurnEvent } from "@mitralab.io/sdk-core"
 export type {
   AgentBackgroundTask,
   AgentBulkDeleteResult,
@@ -26,11 +26,14 @@ export type {
   AgentTaskEventObserver,
   AgentTaskEventSource,
   AgentTaskInput,
+  AgentTaskLastTurn,
   AgentTaskListOptions,
   AgentTaskSession as CoreAgentTaskSession,
   AgentTaskSessionEventMap as CoreAgentTaskSessionEventMap,
   AgentTaskSessionOptions as CoreAgentTaskSessionOptions,
   AgentTaskSessionStatus as CoreAgentTaskSessionStatus,
+  AgentTaskTurn,
+  AgentTaskTurnStateEntry,
   AgentTasksWithSessions,
   AgentQueueItem,
   AgentSendAndWaitOptions,
@@ -38,12 +41,19 @@ export type {
   AgentSessionTransport,
   AgentSubagent,
   AgentSubagentFrame,
+  AgentSubagentHistory,
   AgentSubagentStatus,
   AgentWebSocket,
   AgentWebSocketConstructor,
   AgentTimelineItem as CoreAgentTimelineItem,
   AgentToolEvent as CoreAgentToolEvent,
+  AgentTurnCompaction,
+  AgentTurnEndedEvent,
+  AgentTurnEvent,
+  AgentTurnEventCompaction,
+  AgentTurnEventUsage,
   AgentTurnResult,
+  AgentTurnStartedEvent,
   AgentTurnUsage,
   AgentTurnUsageRequest,
   ExistingAgentTaskSessionOptions,
