@@ -2,6 +2,26 @@
 
 All notable changes to this project are documented in this file.
 
+## 0.3.11
+
+- Depend on `@mitralab.io/sdk-core@0.3.13` (mitralab-dev/mitra-functions-sdk-js#118).
+- From Core `0.3.13`: `session({ taskId })` on the box channel goes `idle` only after the box's
+  `stateSent`, with `queue` and `subagents` filled, holding the events until then and letting them
+  out in order; a box that never sends it is waited for 2 s. On a reopen, `queue` is settled at
+  `stateSent`. `agentTasks.listMessages` takes `count: "root"`.
+- Pin the SDK-PARITY-001 corpus to Core `0.3.13`, SHA-256
+  `b799e450ca67f4c16257bae5f28070f07996f81cb16c4cfbb86d136a5f18b601`, from immutable Core commit
+  `7c955d66c6071e71c2d98971ff9aa6b74c1b8adf`. Run the HTTP adapter cases against this corpus.
+
+### Behavior changes
+
+- `history` keeps the subagent's rows again, as in 0.3.11, with `parentToolId` and in the box's
+  order. Every read of the session's history asks for `count=root` instead of `thread=root`: the
+  page counts only the chat's rows and the subagent's rows of the same stretch come with them.
+- A running turn's live channel is reopened on every drop, no longer once per turn, with the box's
+  replay from the newest `sequence` heard. The error "Agent live channel disconnected after one
+  recovery." is gone.
+
 ## 0.3.10
 
 - Depend on `@mitralab.io/sdk-core@0.3.12`, which also carries the `0.3.11` release
