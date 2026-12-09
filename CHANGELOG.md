@@ -2,6 +2,28 @@
 
 All notable changes to this project are documented in this file.
 
+## 0.3.12
+
+- Depend on `@mitralab.io/sdk-core@0.3.14` (mitralab-dev/mitra-functions-sdk-js#123).
+- From Core `0.3.14`: a subagent still running whose spawn row is older than the page a reopen
+  loads (F5 in a long turn) shows its card again in `history`, with the box's state, ahead of the
+  oldest row, when the box sends `opening` (mitralab-dev/mitra-sandbox#906); the row `loadOlder`
+  brings takes its place, with no second card. `AgentTurnEvent` gains the optional `wakeId` and
+  `AgentTurnEndedEvent` the optional `backgroundAfter`.
+- Pin the SDK-PARITY-001 corpus to Core `0.3.14`, SHA-256
+  `b929c7b24cbd264efe99572892490c2586411476bcfe4097094269d1769f09c4`, from immutable Core commit
+  `8a39e13c6347fd43970331d15a03abd643d717c4`. Run the HTTP adapter cases against this corpus.
+
+### Behavior changes
+
+- `steerQueueItem`, `removeQueueItem`, `editQueueItem` and `resumeQueue` called while a turn runs
+  and its channel reconnects wait for the channel and go out on it, in the order they were called,
+  and only in that same turn, instead of failing at once with "the box channel is not connected
+  right now". A reconnect that gives up or a turn that ends during the wait leaves that error.
+- The direct channel's redial emits `channelConnected` only once the new wire takes input.
+- A tool call heard live whose row a later `loadOlder` brings keeps the subagent state the session
+  heard when the Copilot had not recorded it yet, instead of the row's older one.
+
 ## 0.3.11
 
 - Depend on `@mitralab.io/sdk-core@0.3.13` (mitralab-dev/mitra-functions-sdk-js#118).
