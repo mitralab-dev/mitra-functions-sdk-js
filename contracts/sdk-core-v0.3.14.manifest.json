@@ -1,0 +1,15 @@
+{
+  "contract": "SDK-PARITY-001",
+  "version": "0.3.14",
+  "dependency": {
+    "package": "@mitralab.io/sdk-core",
+    "version": "0.3.14",
+    "contractPath": "contracts/v0.3.14/sdk-parity.json"
+  },
+  "sha256": "b929c7b24cbd264efe99572892490c2586411476bcfe4097094269d1769f09c4",
+  "source": {
+    "repository": "https://github.com/mitralab-dev/mitra-core-sdk",
+    "commit": "8a39e13c6347fd43970331d15a03abd643d717c4",
+    "path": "contracts/v0.3.14/sdk-parity.json"
+  }
+}
