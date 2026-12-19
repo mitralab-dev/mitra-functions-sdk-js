@@ -2,6 +2,28 @@
 
 All notable changes to this project are documented in this file.
 
+## 0.3.13
+
+- Depend on `@mitralab.io/sdk-core@0.3.17` (mitralab-dev/mitra-functions-sdk-js#125), skipping
+  Core `0.3.15` and `0.3.16` here.
+- From Core `0.3.17`: `send` and `sendAndWait` take `sealed?: boolean`, the sealed turn: the box
+  runs that turn as text from outside the chat, with only the Mitra MCP (no writes, network or web
+  search), and the next turn without it is normal again. It goes only to a box that announces
+  sealed turns; otherwise, and without the box channel, the message is refused with
+  `AgentTaskTurnError` and `code: "SEALED_TURN_UNSUPPORTED"`. `agentTasks.sendInput`, which goes to
+  the Copilot, refuses a message with `sealed`.
+- From Core `0.3.16`: `workspaceId?: string | number` in `agentTasks.create`, `agentTasks.session`
+  and the session's `send` and `sendAndWait`, the workspace whose included AI pays for the chat (a
+  UUID for the new Mitra, a positive integer for the old one). The Copilot refuses a person who is
+  not a developer of that workspace. A T3 chat names its workspace at creation.
+- From Core `0.3.15`: nothing for a Function. Its `retryUnanswered` is an option of
+  `createAgentTaskSessionManager`, which this SDK does not set, so a message whose steps before
+  sending got no response still fails at once, as in `0.3.12`.
+- All three additions are optional: a Function that does not pass them runs as in `0.3.12`.
+- Pin the SDK-PARITY-001 corpus to Core `0.3.17`, SHA-256
+  `6933f3f229b82de503bd5ff60ae5a5271fc50039f3f6f68c74179d540be14ca7`, from immutable Core commit
+  `2aebef9ae56da32832319796217efb6728a752e6`. Run the HTTP adapter cases against this corpus.
+
 ## 0.3.12
 
 - Depend on `@mitralab.io/sdk-core@0.3.14` (mitralab-dev/mitra-functions-sdk-js#123).
